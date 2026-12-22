@@ -1,0 +1,26 @@
+{
+  "name": "krikbuzz-server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Krikbuzz Live API, WebSocket hub and ball simulator",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env src/index.js",
+    "dev": "node --watch --env-file-if-exists=.env src/index.js",
+    "test": "node --test \"test/unit/*.test.js\"",
+    "test:contract": "node --env-file-if-exists=.env --test --test-concurrency=1 \"test/contract/*.test.js\"",
+    "loadtest": "node scripts/loadtest.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.2",
+    "express": "^5.1.0",
+    "ioredis": "^5.6.1",
+    "jsonwebtoken": "^9.0.2",
+    "pg": "^8.16.0",
+    "web-push": "^3.6.7",
+    "ws": "^8.18.2"
+  }
+}

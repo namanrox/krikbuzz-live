@@ -185,11 +185,28 @@ test('chat: abuse is blocked with 422 and never stored', async () => {
 test('chat messages are pushed over the WebSocket', async () => {
   const me = await newFan('Live Chatter');
   const text = `ws-check-${uniq()}`;
-  const pending = collectWs(`${WS_BASE}/ws?matchId=demo`, 2500);
-  await new Promise((r) => setTimeout(r, 400));
-  await api('/api/matches/demo/chat', { method: 'POST', token: me.token, body: { text } });
-  const msgs = await pending;
-  assert.ok(msgs.some((m) => m.type === 'chat' && m.message.text === text));
+  // Wait for the socket to open before posting (TLS handshakes to a remote host take a while),
+  // then allow for AI moderation (its timeout is 2.5 s) before the message is fanned out.
+  const ws = new WebSocket(`${WS_BASE}/ws?matchId=demo`);
+  await new Promise((resolve, reject) => {
+    ws.onopen = resolve;
+    ws.onerror = () => reject(new Error('ws error'));
+  });
+  const received = new Promise((resolve) => {
+    const timer = setTimeout(() => resolve(false), 5000);
+    ws.onmessage = (e) => {
+      const m = JSON.parse(e.data);
+      if (m.type === 'chat' && m.message.text === text) {
+        clearTimeout(timer);
+        resolve(true);
+      }
+    };
+  });
+  const post = await api('/api/matches/demo/chat', { method: 'POST', token: me.token, body: { text } });
+  assert.equal(post.status, 201);
+  const ok = await received;
+  ws.close();
+  assert.ok(ok, 'chat message was not pushed over the WebSocket within 5 s');
 });
 
 test('ask: grounded answer for top scorer; refusal for unknowable', async () => {

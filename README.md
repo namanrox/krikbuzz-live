@@ -2,7 +2,7 @@
 
 A real-time cricket match centre: a live scoreboard, a ball-by-ball feed with AI commentary, over-by-over predictions with a live leaderboard, moderated fan chat, and **Ask the match** (grounded Q&A, by text or voice). A built-in simulator keeps the demo match `demo` live forever, with a ball every 2.5 s.
 
-**Live link:** `https://<your-deployment>` *(fill in after deploying, see [Deploy](#deploy))*
+**Live link:** https://krikbuzz-live-puv7.onrender.com (match centre: https://krikbuzz-live-puv7.onrender.com/match/?id=demo)
 
 | | |
 |---|---|
@@ -56,11 +56,11 @@ All variables are documented in [`.env.example`](.env.example). Real values live
 
 | Role | Email | Password |
 |---|---|---|
-| Admin | `admin@krikbuzz.dev` (`ADMIN_EMAIL`) | value of `ADMIN_PASSWORD` (local dev default: `Admin@12345`) |
-| Fan | `fan@krikbuzz.dev` (`DEMO_FAN_EMAIL`) | value of `DEMO_FAN_PASSWORD` (local dev default: `Fan@12345`) |
+| Admin | `admin@krikbuzz.dev` | live: shared privately with reviewers · local: `Admin@12345` |
+| Fan | `fan@krikbuzz.dev` | live: `demofan123` · local: `Fan@12345` |
 | Fan | sign up with any email | — |
 
-> For the deployed link, share the reviewer passwords privately (or set them to reviewer-only values). Signup can never create an admin: the role in the request body is ignored.
+The admin can pause or reset the live match, so its password isn't published here. Signup can never create an admin: the role in the request body is ignored.
 
 ## API contract
 
@@ -132,6 +132,8 @@ node scripts/loadtest.js --url ws://localhost:4000 --clients 50 --seconds 30
 Contract tests and the load test run against any URL, including the deployed one (`BASE_URL=https://...`, `--url wss://...`). Set `ADMIN_EMAIL`/`ADMIN_PASSWORD` for the admin test.
 
 Latest local results: 27/27 unit tests, 14/14 contract tests. Load test with 50 clients: 0 missing deliveries, 0 gaps, p99 5 ms, reconnect replay gap-free. Across 2 instances via Redis: p99 8 ms.
+
+Live results (2026-12-23, https://krikbuzz-live-puv7.onrender.com): 14/14 contract tests. Load test with 50 clients over the internet: 0 missing deliveries, 0 gaps, ball-to-client p99 27 ms, 0 deliveries over 1 s, reconnect replay gap-free.
 
 ## Deploy
 

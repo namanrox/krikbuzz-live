@@ -56,11 +56,22 @@ All variables are documented in [`.env.example`](.env.example). Real values live
 
 | Role | Email | Password |
 |---|---|---|
-| Admin | `admin@krikbuzz.dev` | live: shared privately with reviewers · local: `Admin@12345` |
+| Admin | `admin@krikbuzz.dev` | live: `admin123` · local: `Admin@12345` |
 | Fan | `fan@krikbuzz.dev` | live: `demofan123` · local: `Fan@12345` |
 | Fan | sign up with any email | — |
 
-The admin can pause or reset the live match, so its password isn't published here. Signup can never create an admin: the role in the request body is ignored.
+Reviewers: the admin panel (on the match page) has Step, Pause, Resume and Reset buttons for the live match. If you pause it, please press Resume afterwards so the match stays live for others. Signup can never create an admin: the role in the request body is ignored.
+
+## Live deployment
+
+The live link runs entirely on free plans. All four pieces must stay active for it to work:
+
+| Service | What it does |
+|---|---|
+| [Render](https://render.com) (free web service, Frankfurt) | Runs the app: API, WebSocket hub, simulator and web client |
+| [Supabase](https://supabase.com) (free Postgres, Frankfurt) | Stores users, balls, predictions, chat and summaries |
+| [UptimeRobot](https://uptimerobot.com) (free monitor, every 5 min) | Calls `/api/health` so Render never puts the service to sleep (the app also pings itself every 10 min) |
+| [Groq](https://console.groq.com) (free API key) | Powers AI commentary, Ask the match, moderation and innings summaries. When the daily free limit (~100 requests) runs out, the app uses template commentary, rule-based answers and a local word filter until it resets |
 
 ## API contract
 

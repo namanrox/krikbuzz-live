@@ -1,0 +1,36 @@
+# Render Blueprint: one free Docker web service (API + WebSocket hub + simulator + static client).
+# Postgres comes from Supabase's free plan (Render's free Postgres expires after 30 days).
+# Values marked `sync: false` are entered in the Render dashboard, never committed.
+services:
+  - type: web
+    name: krikbuzz-live
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false # Supabase "Session pooler" connection string (IPv4, port 5432)
+      - key: DATABASE_SSL
+        value: "true"
+      - key: DB_POOL_SIZE
+        value: "8"
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: DEMO_FAN_PASSWORD
+        sync: false
+      - key: LLM_PROVIDER
+        value: groq
+      - key: LLM_API_KEY
+        sync: false
+      # Free tier: keep the last 20 match loops (~3 MB) instead of ~50 MB of balls a day.
+      - key: KEEP_EDITIONS
+        value: "20"
+      # Free services sleep after 15 min without traffic, which would stop the simulator.
+      - key: KEEPALIVE
+        value: "true"

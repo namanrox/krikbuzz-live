@@ -1,0 +1,47 @@
+# Local multi-instance setup (G1): Postgres + Redis + two API instances.
+# Both instances fan out every ball; only the elected leader runs the simulator.
+#   docker compose up --build
+#   open http://localhost:4000  and  http://localhost:4001
+#   node server/scripts/loadtest.js --url ws://localhost:4000 --url2 ws://localhost:4001
+x-api: &api
+  build: .
+  depends_on:
+    db: { condition: service_healthy }
+    redis: { condition: service_started }
+  environment: &api-env
+    NODE_ENV: production
+    DATABASE_URL: postgres://krikbuzz:krikbuzz@db:5432/krikbuzz
+    REDIS_URL: redis://redis:6379
+    JWT_SECRET: ${JWT_SECRET:-local-compose-only-secret-not-for-production-use}
+    ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@krikbuzz.dev}
+    ADMIN_PASSWORD: ${ADMIN_PASSWORD:-LocalAdmin@123}
+    DEMO_FAN_PASSWORD: ${DEMO_FAN_PASSWORD:-Fan@12345}
+    LLM_PROVIDER: ${LLM_PROVIDER:-none}
+    LLM_API_KEY: ${LLM_API_KEY:-}
+    LLM_MODEL: ${LLM_MODEL:-}
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: krikbuzz
+      POSTGRES_PASSWORD: krikbuzz
+      POSTGRES_DB: krikbuzz
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U krikbuzz"]
+      interval: 2s
+      retries: 20
+    volumes: [pgdata:/var/lib/postgresql/data]
+  redis:
+    image: redis:7-alpine
+  api1:
+    <<: *api
+    environment: { <<: *api-env, INSTANCE_ID: api1 }
+    ports: ["4000:4000"]
+  api2:
+    <<: *api
+    environment: { <<: *api-env, INSTANCE_ID: api2 }
+    ports: ["4001:4000"]
+
+volumes:
+  pgdata:

@@ -117,6 +117,8 @@ A ball message:
 
 **LLM quota.** Per-ball commentary for an always-live match is roughly 35k calls a day, far beyond free tiers (Groq free is about 100 requests/day per model). So AI usage is prioritised: moderation and Ask always come first. Commentary and summaries use AI only while someone is watching and spare quota remains (`LLM_RESERVE_REQUESTS`, `LLM_BACKGROUND_RPM`), and fall back to template lines otherwise. On a paid tier every ball gets AI commentary. `GET /api/stats` shows the remaining quota.
 
+Checked by hand on a phone against the live site (2026-12-23): live feed, wicket push alerts, voice Ask and the offline scorecard all work.
+
 Known limitations: the simulator is the only data source (no real feed); the leaderboard is computed with SQL per over (fine for thousands of fans, see ARCHITECTURE.md for 100k); voice input depends on browser support.
 
 ## Tests

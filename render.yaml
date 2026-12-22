@@ -6,6 +6,7 @@ services:
     name: krikbuzz-live
     runtime: docker
     plan: free
+    region: frankfurt # same region as the Supabase database (eu-central-1)
     dockerfilePath: ./Dockerfile
     healthCheckPath: /api/health
     autoDeploy: true
